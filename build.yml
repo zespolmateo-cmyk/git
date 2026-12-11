@@ -1,0 +1,29 @@
+name: Build Mateo Choir (Windows VST3)
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  windows-vst3:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download random singer faces (AI-generated people who do not exist)
+        shell: bash
+        run: bash scripts/download_faces.sh
+
+      - name: Configure (downloads JUCE 8.0.4)
+        run: cmake -S . -B build -A x64
+
+      - name: Build VST3 (64-bit, Release)
+        run: cmake --build build --config Release --target MateoChoir_VST3 --parallel
+
+      - name: Upload the plugin
+        uses: actions/upload-artifact@v4
+        with:
+          name: MateoChoir-VST3-Windows-x64
+          path: "build/MateoChoir_artefacts/Release/VST3/Mateo Choir.vst3"
+          if-no-files-found: error
